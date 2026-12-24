@@ -1,11 +1,11 @@
-<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.3</title>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.4</title>
 <style>
 body{margin:0;background:#171415;color:#fff1d6;font:16px system-ui}canvas{display:block}section{position:fixed;left:4%;top:50%;transform:translateY(-50%);background:#171519f5;border:1px solid #ffd89250;padding:clamp(16px,3vw,42px);border-radius:16px;width:min(310px,80vw);max-height:85vh;overflow:auto}h1{font:normal 54px Georgia;margin:14px 0}b{font: bold 12px system-ui;letter-spacing:3px;color:#ffc17c}p{line-height:1.55;color:#e1d5c8}button,select{background:#393234;color:inherit;padding:12px;border:none;border-radius:6px;font:bold 15px system-ui;cursor:pointer}button{width:100%;margin-top:10px}#vr{background:#ef613f;color:white}select{float:right;padding:5px}small{display:block;margin-top:14px;color:#dfcbb9}footer{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);background:#191621df;padding:10px;width:max-content;max-width:90%;text-align:center;border-radius:8px}i{font-style:normal}
 </style>
 <section id="menu"><b>道場　 /　TRAINING　01</b><h1>The Dojo</h1>Two minutes with Sensei
 <p><i style="color:#77caff">● Block</i> close to your face, glove steady.<br><i style="color:#ff8268">● Duck</i> under the flat bar.<br><i style="color:#ffbe54">● Slip</i> towards the high end of the angled bar. Move your head sideways, feet planted.<br><i style="color:#71efbc">● Punch</i> from guard with a short jab.</p>
-<label>Effects <input id="volume" type="range" min="0" max="1" step=".05" value=".65"></label><br><br><label>Pace <select id="pace"><option value=".8">Gentle</option><option value="1">Regular</option><option value="1.35">Fast</option></select></label><p>Clear space within arm’s reach. Stay planted, use wrist straps and keep movements small. Short air punches only.</p>
-<button id="vr">Enter VR</button><button id="demo">Desktop practice</button><small id="msg">Stand upright and face forward. Pull a trigger to centre and start. Squeeze grip to pause.</small></section>
+<label>Effects <input id="volume" type="range" min="0" max="1" step=".05" value=".65"></label><br><br><label>Drills <select id="drill"><option>Mixed</option><option>Combinations</option><option>Singles</option></select></label><br><br><label>Pace <select id="pace"><option value=".8">Gentle</option><option value="1">Regular</option><option value="1.35">Fast</option></select></label><p>Clear space within arm’s reach. Stay planted, use wrist straps and keep movements small. Short air punches only.</p>
+<button id="vr">Enter VR</button><button id="demo">Desktop practice</button><small id="msg">Face forward in your usual boxing stance. Pull a trigger to centre and start. Squeeze grip to pause.</small></section>
 <footer id="keys" hidden>A / D · block left / right　 ↓ · duck　 ← / → · slip　 J / L · punch left / right　 Space · pause　 Esc · menu</footer>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -106,13 +106,20 @@ function motion(i,ms){
 function align(){
 W.position.set(raw.x,0,raw.z);W.rotation.y=Math.atan2(-forward.x,-forward.z);H=raw.y;
 body.position.y=H;base.scale.y=(H-.08)/1.5;base.position.y=(H-.08)/2;board.position.y=H+.68;W.updateMatrixWorld(true)}
+let routine=[],step=-1,clean=true,won=0,attempts=0,patterns=[],drop=.32,phase=0,offset=.32;
+function preview(){
+ let move=routine[step+1];
+ if(!move)return '';
+ let [k,i]=move;
+ return 'Next   /   '+(k<2?(k?'Punch ':'Block ')+(i?'R':'L'):['','','Duck','Slip L','Slip R'][k])
+}
 function start(){
 if(mode==='vr'&&!tracked)return;
-if(state==='paused'){state='count';wait=3;t=0;return}
+if(state==='paused'){if(old==='play')step--;state='count';wait=3;t=0;return}
 if(!['ready','end'].includes(state))return;
 if(mode==='vr')align();
-pace=+$('pace').value;elapsed=hit=total=chain=best=t=0;bag=[];state='count';wait=3}
-function pause(){if(['count','play','rest'].includes(state))state='paused'}
+pace=+$('pace').value;elapsed=hit=total=chain=best=t=0;bag=[];routine=[];step=-1;patterns=[];won=attempts=0;state='count';wait=3}
+function pause(){if(['count','play','rest'].includes(state)){old=state;state='paused'}}
 function menu(){mode='menu';state='ready';W.position.set(0,0,0);W.rotation.y=0;raw.set(0,1.62,0);forward.set(0,0,-1);align();$('menu').hidden=false;$('keys').hidden=true;held={}}
 $('demo').onclick=()=>{unlock();mode='desk';$('menu').hidden=true;$('keys').hidden=false;start()};
 onkeydown=e=>{held[e.code]=true;if(e.repeat||mode!=='desk')return;if(e.code==='Escape')menu();if(e.code==='Space'){e.preventDefault();if(['paused','end'].includes(state))start();else pause()}};
@@ -142,12 +149,28 @@ if(Math.hypot(eye.x,eye.z)>.46)pause()
 }else{
 let down=mode==='desk'&&held.ArrowDown;
 C.position.set(mode==='menu'?-.61:held.ArrowLeft?-.19:held.ArrowRight?.19:0,H-(down?.29:0),mode==='menu'?1.09:0);C.rotation.x=mode==='menu'?-.11:0;eye.copy(C.position);
-gloves.forEach((g,i)=>{let tap=held[i?'KeyL':'KeyJ'],block=held[i?'KeyD':'KeyA'];g.position.lerp(new V((i?1:-1)*(tap||block?.115:.21),H-(tap?.32:block?.16:.36),tap?-.46:block?-.315:-.255),Math.min(1,dt*23))})}
+gloves.forEach((g,i)=>{let tap=held[i?'KeyL':'KeyJ'],block=held[i?'KeyD':'KeyA'];g.position.lerp(new V((i?1:-1)*(tap||block?.115:.21),H-(tap?offset:block?.16:.36),tap?-.46:block?-.315:-.255),Math.min(1,dt*23))})}
 return true}
 function next(){
-if(!bag.length)bag=[0,0,0,1,1,1,2,3,4];kind=bag.splice(Math.floor(Math.random()*bag.length),1)[0];side=Math.random()<.5?0:1;samples=[[],[]];why='';cue=false;state='play';armed=false;t=0}
+ if(++step>=routine.length){
+ step=0;clean=true;
+ let i=Math.random()<.5?0:1,j=1-i;
+ let drills=[[[0,i],[1,j]],[[3,i],[1,1]],[[4,j],[1,0]],[[2,i],[1,i],[1,j]],[[0,i],[0,j],[i?4:3,i],[1,j]],[[1,i],[1,j]],[[0,i],[1,j],[1,i]]];
+ if($('drill').value==='Singles'||($('drill').value==='Mixed'&&(total<3||Math.random()<.36))){
+ if(!bag.length)bag=[0,0,1,1,2,3,4];
+ routine=[[bag.splice(Math.floor(Math.random()*bag.length),1)[0],i]]
+ }else{
+ if(!patterns.length)patterns=drills.map((_,n)=>n);
+ routine=drills[patterns.splice(Math.floor(Math.random()*patterns.length),1)[0]]
+ }
+ }
+ [kind,side]=routine[step];
+ drop=(.095+Math.random()*.17)*H;phase=Math.random()*Math.PI*2;offset=drop;
+ samples=[[],[]];why='';cue=false;state='play';armed=false;t=0}
 function resolve(ok){
-if(ok&&kind<2)sound(kind,side?.55:-.55);total++;if(ok){hit++;best=Math.max(best,++chain)}else chain=0;
+if(ok&&kind<2)sound(kind,side?.55:-.55);if(!ok)clean=false;
+if(routine.length>1&&step===routine.length-1){attempts++;if(clean)won++}
+total++;if(ok){hit++;best=Math.max(best,++chain)}else chain=0;
 result=ok?['BLOCKED','ON TARGET','CLEAR','SLIPPED LEFT','SLIPPED RIGHT'][kind]:'MISSED';
 if(mode==='vr'&&ok&&kind<2)try{pads[side]?.hapticActuators?.[0]?.pulse(.55,75)?.catch(()=>{})}catch{}
 state='rest';t=0}
@@ -155,7 +178,7 @@ function frameLoop(ms,frame){
 let dt=Math.min(.08,(ms-last)/1000);last=ms;
 if(!input(frame,dt))return;
 if(state==='count'&&(wait-=dt)<=0){sound(3);next()}
-if(state==='play'||state==='rest'){elapsed+=dt;t+=dt*pace;if(elapsed>=120){sound(3);state='end';t=0}else if(state==='rest'&&t>.85)next()}
+if(state==='play'||state==='rest'){elapsed+=dt;t+=dt*pace;if(elapsed>=120){sound(3);state='end';t=0}else if(state==='rest'&&t>(preview()?(why?.64:kind>=2?.46:.31):.92))next()}
 gloves.forEach(g=>g.visible=mode!=='menu');let live=state==='play',p=Math.min(1,Math.max(0,(t-.52)/.9)),swing=live&&kind>=2;
 const slip=kind===3?-1:kind===4?1:0;
 sweep.rotation.z=slip*.91;
@@ -163,13 +186,14 @@ stripe.material.color.set(slip?0xffac23:red);
 stem.position.y=slip?.045:-.083;
 sweep.visible=stem.visible=swing;sweep.position.set(0,stem.position.y,.16+p*.94);stem.scale.z=sweep.position.z;stem.position.z=sweep.position.z/2;
 head.rotation.x=state==='end'?.48:0;
+offset=drop+.021*Math.sin(phase+t*3.5);
 arms.forEach(({pivot,pad,rod,face,dot,s},i)=>{
 let active=live&&side===i&&kind<2;
 let depth=active?(kind===0?.17+.54*p:.17+.22*Math.min(1,t*3)):.15;
 // Draw the pad in early enough for contact during extension.
 let u=active?Math.min(1,kind===0?p*1.55:t*3):0;
 let inward=.125*u*u*(3-2*u);
-pad.position.set(s*(.115-inward),active&&kind===0?.16:active?0:-.11,depth);
+pad.position.set(s*(.115-inward),active&&kind===0?.16:active?-.11+(.43-offset)*u*u*(3-2*u):-.11,depth);
 rod.position.copy(pad.position).multiplyScalar(.5);rod.scale.z=pad.position.length();rod.quaternion.setFromUnitVectors(new V(0,0,1),pad.position.clone().normalize());
 dot.material.color.set(face.material.color.set(active?(kind?green:blue):gold))});
 if(live){if(!cue&&kind!==1&&p>.23){cue=true;sound(2,slip?-slip*.4:kind===2?0:side?.5:-.5)}
@@ -201,12 +225,12 @@ else if(p>=1)resolve(false)
 }}
 let left=Math.ceil(120-elapsed),clock=Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),stats=clock+'      /      '+hit+' of '+total+'      /      Streak '+chain,action=mode==='vr'?'Trigger':'Space';
 if(mode==='vr'&&!tracked)sign('THE DOJO','Controllers needed','Bring both controllers into view');
-else if(state==='ready')sign('道場    /    THE DOJO',mode==='menu'?'SENSEI':'Face forward',mode==='menu'?'Block   •   Duck   •   Punch':'Stand tall   •   Trigger to centre & start');
+else if(state==='ready')sign('道場    /    THE DOJO',mode==='menu'?'SENSEI':'Face forward',mode==='menu'?'Block   •   Duck   •   Punch':'Set your stance   •   Trigger to centre & start');
 else if(state==='paused')sign('ROUND PAUSED','Return to centre',action+' to resume');
-else if(state==='count')sign('Block   /   Duck   /   Slip   /   Punch',Math.ceil(wait),'Hands up   /   Small movements');
-else if(state==='end')sign(hit+' of '+total+'     /     Best streak '+best,'Adequate.',action+' to train again');
-else if(state==='rest')sign(stats,result,why||(kind>=2?'Return to centre':'Return to guard'),result==='MISSED'?'#ff9079':'#8efac3');
-else sign(stats,slip?(slip<0?'←  SLIP LEFT':'SLIP RIGHT  →'):kind===2?'DUCK':(kind?'PUNCH ':'BLOCK ')+(side?'RIGHT':'LEFT'),mode==='desk'?(slip?(slip<0?'←':'→'):kind===2?'↓':kind?(side?'L':'J'):(side?'D':'A')):slip?'Move towards the high end':'Grip to pause',['#76caff','#68ffc5','#ff7764','#ffbe54','#ffbe54'][kind]);
+else if(state==='count')sign('Block   /   Duck   /   Slip   /   Punch',Math.ceil(wait),(mode==='vr'?'Headset height  '+Math.round(H*100)+' cm':'Desktop practice')+'   /   Hands up');
+else if(state==='end')sign(hit+' of '+total+'   /   Best '+best+(attempts?'   /   Combos '+won+' of '+attempts:''),'Adequate.',action+' to train again');
+else if(state==='rest')sign(stats,clean&&routine.length>1&&!preview()?'COMBO COMPLETE':result,why||preview()||(kind>=2?'Return to centre':'Return to guard'),result==='MISSED'?'#ff9079':'#8efac3');
+else sign(routine.length>1?clock+'    /    Combo '+(step+1)+' of '+routine.length+'    /    '+(preview()||'Finish'):stats,slip?(slip<0?'←  SLIP LEFT':'SLIP RIGHT  →'):kind===2?'DUCK':(kind?'PUNCH ':'BLOCK ')+(side?'RIGHT':'LEFT'),mode==='desk'?(slip?(slip<0?'←':'→'):kind===2?'↓':kind?(side?'L':'J'):(side?'D':'A')):slip?'Move towards the high end':'Grip to pause',['#76caff','#68ffc5','#ff7764','#ffbe54','#ffbe54'][kind]);
 R.render(S,C)}
 R.setAnimationLoop(frameLoop)
 </script>
