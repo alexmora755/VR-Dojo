@@ -1,12 +1,12 @@
-<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.2</title>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.3</title>
 <style>
 body{margin:0;background:#171415;color:#fff1d6;font:16px system-ui}canvas{display:block}section{position:fixed;left:4%;top:50%;transform:translateY(-50%);background:#171519f5;border:1px solid #ffd89250;padding:clamp(16px,3vw,42px);border-radius:16px;width:min(310px,80vw);max-height:85vh;overflow:auto}h1{font:normal 54px Georgia;margin:14px 0}b{font: bold 12px system-ui;letter-spacing:3px;color:#ffc17c}p{line-height:1.55;color:#e1d5c8}button,select{background:#393234;color:inherit;padding:12px;border:none;border-radius:6px;font:bold 15px system-ui;cursor:pointer}button{width:100%;margin-top:10px}#vr{background:#ef613f;color:white}select{float:right;padding:5px}small{display:block;margin-top:14px;color:#dfcbb9}footer{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);background:#191621df;padding:10px;width:max-content;max-width:90%;text-align:center;border-radius:8px}i{font-style:normal}
 </style>
 <section id="menu"><b>道場　 /　TRAINING　01</b><h1>The Dojo</h1>Two minutes with Sensei
-<p><i style="color:#77caff">● Block</i> close to your face, glove steady.<br><i style="color:#ff8268">● Duck</i> under the red bar.<br><i style="color:#71efbc">● Punch</i> from guard with a short jab.</p>
+<p><i style="color:#77caff">● Block</i> close to your face, glove steady.<br><i style="color:#ff8268">● Duck</i> under the flat bar.<br><i style="color:#ffbe54">● Slip</i> towards the high end of the angled bar. Move your head sideways, feet planted.<br><i style="color:#71efbc">● Punch</i> from guard with a short jab.</p>
 <label>Effects <input id="volume" type="range" min="0" max="1" step=".05" value=".65"></label><br><br><label>Pace <select id="pace"><option value=".8">Gentle</option><option value="1">Regular</option><option value="1.35">Fast</option></select></label><p>Clear space within arm’s reach. Stay planted, use wrist straps and keep movements small. Short air punches only.</p>
 <button id="vr">Enter VR</button><button id="demo">Desktop practice</button><small id="msg">Stand upright and face forward. Pull a trigger to centre and start. Squeeze grip to pause.</small></section>
-<footer id="keys" hidden>A / D · block left / right　 ↓ · duck　 J / L · punch left / right　 Space · pause　 Esc · menu</footer>
+<footer id="keys" hidden>A / D · block left / right　 ↓ · duck　 ← / → · slip　 J / L · punch left / right　 Space · pause　 Esc · menu</footer>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -62,7 +62,7 @@ let rod=disc(pivot,wood,0,0,0,.048,1),pad=group(pivot);
 disc(pad,dark,0,0,0,.124,.105);let face=disc(pad,gold,0,0,.058,.102,.018,true);
 disc(pad,dark,0,0,.07,.076,.012);let dot=disc(pad,gold,0,0,.08,.044,.01,true);
 return {pivot,pad,rod,face,dot,s}});
-let sweep=group(body);box(sweep,dark,0,0,0,1.43,.092,.09);box(sweep,red,0,0,.05,1.42,.061,.016,true);
+let sweep=group(body);box(sweep,dark,0,0,0,1.43,.092,.09);let stripe=box(sweep,red,0,0,.05,1.42,.061,.016,true);
 let stem=box(body,wood,0,-.083,0,.054,.054,1);
 let gloves=[-1,1].map(s=>{let g=group(W);ball(g,0x252436,0,0,0,.086);ball(g,0xa53125,0,.014,-.024,.08);ball(g,dark,-s*.059,-.022,0,.04);cyl(g,gold,0,-.063,.014,.06,.035);return g});
 let canvas=document.createElement('canvas');canvas.width=1024;canvas.height=290;let ctx=canvas.getContext('2d'),tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
@@ -141,34 +141,47 @@ W.worldToLocal(eye.copy(raw));hands.forEach((p,i)=>gloves[i].position.copy(W.wor
 if(Math.hypot(eye.x,eye.z)>.46)pause()
 }else{
 let down=mode==='desk'&&held.ArrowDown;
-C.position.set(mode==='menu'?-.61:0,H-(down?.29:0),mode==='menu'?1.09:0);C.rotation.x=mode==='menu'?-.11:0;eye.copy(C.position);
-gloves.forEach((g,i)=>{let tap=held[i?'KeyL':'KeyJ'],block=held[i?'KeyD':'KeyA'];g.position.lerp(new V((i?1:-1)*(tap||block?.225:.158),H-(tap?.32:block?.16:.235),tap?-.46:block?-.315:-.255),Math.min(1,dt*23))})}
+C.position.set(mode==='menu'?-.61:held.ArrowLeft?-.19:held.ArrowRight?.19:0,H-(down?.29:0),mode==='menu'?1.09:0);C.rotation.x=mode==='menu'?-.11:0;eye.copy(C.position);
+gloves.forEach((g,i)=>{let tap=held[i?'KeyL':'KeyJ'],block=held[i?'KeyD':'KeyA'];g.position.lerp(new V((i?1:-1)*(tap||block?.115:.21),H-(tap?.32:block?.16:.36),tap?-.46:block?-.315:-.255),Math.min(1,dt*23))})}
 return true}
 function next(){
-if(!bag.length)bag=[0,0,1,1,2];kind=bag.splice(Math.floor(Math.random()*bag.length),1)[0];side=Math.random()<.5?0:1;samples=[[],[]];why='';cue=false;state='play';armed=false;t=0}
+if(!bag.length)bag=[0,0,0,1,1,1,2,3,4];kind=bag.splice(Math.floor(Math.random()*bag.length),1)[0];side=Math.random()<.5?0:1;samples=[[],[]];why='';cue=false;state='play';armed=false;t=0}
 function resolve(ok){
-if(ok&&kind!==2)sound(kind,side?.55:-.55);total++;if(ok){hit++;best=Math.max(best,++chain)}else chain=0;
-result=ok?['BLOCKED','ON TARGET','CLEAR'][kind]:'MISSED';
-if(mode==='vr'&&ok&&kind!==2)try{pads[side]?.hapticActuators?.[0]?.pulse(.55,75)?.catch(()=>{})}catch{}
+if(ok&&kind<2)sound(kind,side?.55:-.55);total++;if(ok){hit++;best=Math.max(best,++chain)}else chain=0;
+result=ok?['BLOCKED','ON TARGET','CLEAR','SLIPPED LEFT','SLIPPED RIGHT'][kind]:'MISSED';
+if(mode==='vr'&&ok&&kind<2)try{pads[side]?.hapticActuators?.[0]?.pulse(.55,75)?.catch(()=>{})}catch{}
 state='rest';t=0}
 function frameLoop(ms,frame){
 let dt=Math.min(.08,(ms-last)/1000);last=ms;
 if(!input(frame,dt))return;
 if(state==='count'&&(wait-=dt)<=0){sound(3);next()}
 if(state==='play'||state==='rest'){elapsed+=dt;t+=dt*pace;if(elapsed>=120){sound(3);state='end';t=0}else if(state==='rest'&&t>.85)next()}
-gloves.forEach(g=>g.visible=mode!=='menu');let live=state==='play',p=Math.min(1,Math.max(0,(t-.52)/.9)),swing=live&&kind===2;
-sweep.visible=stem.visible=swing;sweep.position.set(0,-.083,.16+p*.94);stem.scale.z=sweep.position.z;stem.position.z=sweep.position.z/2;
+gloves.forEach(g=>g.visible=mode!=='menu');let live=state==='play',p=Math.min(1,Math.max(0,(t-.52)/.9)),swing=live&&kind>=2;
+const slip=kind===3?-1:kind===4?1:0;
+sweep.rotation.z=slip*.91;
+stripe.material.color.set(slip?0xffac23:red);
+stem.position.y=slip?.045:-.083;
+sweep.visible=stem.visible=swing;sweep.position.set(0,stem.position.y,.16+p*.94);stem.scale.z=sweep.position.z;stem.position.z=sweep.position.z/2;
 head.rotation.x=state==='end'?.48:0;
 arms.forEach(({pivot,pad,rod,face,dot,s},i)=>{
-let active=live&&side===i&&kind!==2;
+let active=live&&side===i&&kind<2;
 let depth=active?(kind===0?.17+.54*p:.17+.22*Math.min(1,t*3)):.15;
-pad.position.set(s*.115,active&&kind===0?.16:active?0:-.11,depth);
+// Draw the pad in early enough for contact during extension.
+let u=active?Math.min(1,kind===0?p*1.55:t*3):0;
+let inward=.125*u*u*(3-2*u);
+pad.position.set(s*(.115-inward),active&&kind===0?.16:active?0:-.11,depth);
 rod.position.copy(pad.position).multiplyScalar(.5);rod.scale.z=pad.position.length();rod.quaternion.setFromUnitVectors(new V(0,0,1),pad.position.clone().normalize());
 dot.material.color.set(face.material.color.set(active?(kind?green:blue):gold))});
-if(live){if(!cue&&kind!==1&&p>.23){cue=true;sound(2,kind===2?0:side?.5:-.5)}
-if(kind===2){
+if(live){if(!cue&&kind!==1&&p>.23){cue=true;sound(2,slip?-slip*.4:kind===2?0:side?.5:-.5)}
+if(swing){
 let dz=sweep.position.z-.94-eye.z;
-if(Math.abs(dz)<.135&&eye.y>H-.21)resolve(false);else if(p>=1)resolve(eye.y<=H-.21||dz>.135)
+// Check the headset throughout the passing bar, including its tilt.
+let clearance=(H+sweep.position.y-eye.y)*Math.cos(sweep.rotation.z)+eye.x*Math.sin(sweep.rotation.z);
+let safe=slip?eye.x*slip>=.14&&clearance>=.125:eye.y<=H-.21;
+if((Math.abs(dz)<.135||p>=1)&&!safe){
+ why=slip?'Move your head '+(slip<0?'left':'right')+' towards the high end':'Duck below the bar';
+ resolve(false)
+}else if(p>=1)resolve(true)
 }else{
 let a=arms[side],target=a.pad.position.clone().add(a.pivot.position).add(body.position);target.z+=.08;
 let hand=gloves[side].position;
@@ -190,10 +203,10 @@ let left=Math.ceil(120-elapsed),clock=Math.floor(left/60)+':'+String(left%60).pa
 if(mode==='vr'&&!tracked)sign('THE DOJO','Controllers needed','Bring both controllers into view');
 else if(state==='ready')sign('道場    /    THE DOJO',mode==='menu'?'SENSEI':'Face forward',mode==='menu'?'Block   •   Duck   •   Punch':'Stand tall   •   Trigger to centre & start');
 else if(state==='paused')sign('ROUND PAUSED','Return to centre',action+' to resume');
-else if(state==='count')sign('BLUE   Block      RED   Duck      GREEN   Punch',Math.ceil(wait),'Hands up   /   Small movements');
+else if(state==='count')sign('Block   /   Duck   /   Slip   /   Punch',Math.ceil(wait),'Hands up   /   Small movements');
 else if(state==='end')sign(hit+' of '+total+'     /     Best streak '+best,'Adequate.',action+' to train again');
-else if(state==='rest')sign(stats,result,why||'Return to guard',result==='MISSED'?'#ff9079':'#8efac3');
-else sign(stats,kind===2?'DUCK':(kind?'PUNCH ':'BLOCK ')+(side?'RIGHT':'LEFT'),mode==='desk'?(kind===2?'↓':kind?(side?'L':'J'):(side?'D':'A')):'Grip to pause',['#76caff','#68ffc5','#ff7764'][kind]);
+else if(state==='rest')sign(stats,result,why||(kind>=2?'Return to centre':'Return to guard'),result==='MISSED'?'#ff9079':'#8efac3');
+else sign(stats,slip?(slip<0?'←  SLIP LEFT':'SLIP RIGHT  →'):kind===2?'DUCK':(kind?'PUNCH ':'BLOCK ')+(side?'RIGHT':'LEFT'),mode==='desk'?(slip?(slip<0?'←':'→'):kind===2?'↓':kind?(side?'L':'J'):(side?'D':'A')):slip?'Move towards the high end':'Grip to pause',['#76caff','#68ffc5','#ff7764','#ffbe54','#ffbe54'][kind]);
 R.render(S,C)}
 R.setAnimationLoop(frameLoop)
 </script>
