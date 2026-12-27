@@ -1,10 +1,10 @@
-<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.15</title>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.17</title>
 <style>
 body{margin:0;background:#171415;color:#fff1d6;font:16px system-ui}canvas{display:block}section{position:fixed;left:4%;top:50%;transform:translateY(-50%);background:#171519f5;border:1px solid #ffd89250;padding:clamp(16px,3vw,42px);border-radius:16px;width:min(310px,80vw);max-height:85vh;overflow:auto}h1{font:normal 54px Georgia;margin:14px 0}b{font: bold 12px system-ui;letter-spacing:3px;color:#ffc17c}p{line-height:1.55;color:#e1d5c8}button,select{background:#393234;color:inherit;padding:12px;border:none;border-radius:6px;font:bold 15px system-ui;cursor:pointer}button{width:100%;margin-top:10px}#vr{background:#ef613f;color:white}select{float:right;padding:5px}small{display:block;margin-top:14px;color:#dfcbb9}footer{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);background:#191621df;padding:10px;width:max-content;max-width:90%;text-align:center;border-radius:8px}i{font-style:normal}
 #menu{scrollbar-width:thin}#menu h1{font-size:40px;margin:4px 0}#menu p{font-size:14px;margin:9px 0}#menu input{float:right}#menu button:disabled{opacity:.45}#menu #listen{padding:7px}#menu small{font-size:13px}#menu{padding:18px 24px}#launch{position:sticky;bottom:-18px;background:#171519;padding:4px 0 12px;display:flex;gap:6px}</style>
 <section id="menu"><b>道場　 /　TRAINING　01</b><h1>The Dojo</h1>Two minutes with Sensei<br><br><label>Mode <select id="training"><option>Rhythm</option><option>Reflex</option></select></label><br><br>
-<div id="rhythmOptions"><label>Block length <select id="length"><option>30</option><option>15</option></select> seconds</label>
-<small>Repeat at your own pace. Green marks your next hand.</small><br><label>Pad movement <select id="movement"><option>Move + defend</option><option>Move only</option><option>Fixed</option></select></label><small id="moveHelp"></small></div><div id="legend">
+<div id="rhythmOptions"><label>Switch after <select id="length"><option value="0">Random reps</option><option value="30">30 seconds</option><option value="15">15 seconds</option></select></label>
+<small>Random reps sets a hidden goal of 6–12 clean combinations. Repeat at your own pace. Green marks your next hand. Keep punching through the next call and finish your current pattern before switching.</small><br><label>Pad movement <select id="movement"><option>Move + defend</option><option>Move only</option><option>Fixed</option></select></label><small id="moveHelp"></small></div><div id="legend">
 <p><i style="color:#77caff">● Block</i> close to your face, glove steady.<br><i style="color:#ff8268">● Duck</i> under the flat bar.<br><i style="color:#ffbe54">● Slip</i> towards the high end of the angled bar. Move your head sideways, feet planted.<br><i style="color:#71efbc">● Punch</i> with the hand marked L or R, even across centre.</p>
 </div><label>Stance <select id="stance"><option>Orthodox</option><option>Southpaw</option></select></label><br><br>
 <label>Combo voice <select id="coach"><option>Technical</option><option>Directional</option><option>Numerical</option><option>Off</option></select></label>
@@ -246,7 +246,7 @@ let praiseEnd=0,praisePool=[],goodRun=0,duePraise=0,praised=0;
 function credit(ok,finish){
  goodRun=ok?goodRun+1:0;
  if(!finish||goodRun<8||elapsed<duePraise||praised>=3||elapsed>117||!coachBuffer||!$('encourage').checked||!+$('voice').value||$('coach').value==='Off')return;
- if(rhythm&&(state!=='rhythm'||(blockNo+1)*blockLength-elapsed<2))return;
+ if(rhythm&&(state!=='rhythm'||nearChange()))return;
  if(!praisePool.length)praisePool=compliments.slice();
  const [from,len]=praisePool.splice(Math.floor(Math.random()*praisePool.length),1)[0];
  let src=ac.createBufferSource();src.buffer=coachBuffer;src.connect(voiceBus);
@@ -259,10 +259,10 @@ function presentPads(dt){
  for(let i=0;i<2;i++){
   const s=i?1:-1,defending=state==='evade',ready=state==='rhythm'&&side===i;
   const reach=eye.z-gloves[i].position.z;
-  const advance=ready?.4+.6*T.MathUtils.clamp((reach-.24)/.12,0,1):0;
-  meet[i]+=(advance-meet[i])*(1-Math.exp(-dt*24));
-  let m=meet[i],target=defending?new V(s*.11,-.07,.28):new V(xPad+s*(.055-.068*m),.115+yPad,.365+.075*m);
-  poses[i].lerp(target,1-Math.exp(-dt*(defending?11:state==='regroup'?21:32)))
+  const advance=ready?.36+.64*T.MathUtils.clamp((reach-.215)/.105,0,1):0;
+  meet[i]+=(advance-meet[i])*(1-Math.exp(-dt*48));
+  let m=meet[i],target=defending?new V(s*.11,-.07,.28):new V(xPad+s*(.055-.068*m),.115+yPad,.365+.125*m);
+  poses[i].lerp(target,1-Math.exp(-dt*(defending?11:state==='regroup'?21:52)))
  }
 }
 function newPosition(){
@@ -270,7 +270,7 @@ function newPosition(){
  const positions=[[0,.145],[0,-.14],[-.13,.025],[.13,.025],[-.085,-.105],[.085,.105],[0,0]].filter(([x,y])=>{let d=Math.hypot(x-xPad,y-yPad);return d>.11&&d<.255});
  [toX,toY]=positions[Math.floor(Math.random()*positions.length)];
  fromX=xPad;fromY=yPad;glide=0;
- if(style==='Move + defend'&&changes%2===0&&elapsed<(blockNo+1)*blockLength-2){
+ if(style==='Move + defend'&&changes%2===0&&!nearChange()){
   if(!defBag.length)defBag=[2,3,4];
   kind=defBag.splice(Math.floor(Math.random()*defBag.length),1)[0];
   state='evade';t=0;cue=false;why='';
@@ -281,10 +281,49 @@ function chooseMode(){
  $('legend').hidden=$('reflexOptions').hidden=fixed;$('rhythmOptions').hidden=!fixed
 }
 $('training').onchange=chooseMode;chooseMode();
+let goal=0,finishedRep=false,repSeconds=1,lastRepAt=0;
+function setGoal(){
+ goal=blockLength?0:6+Math.floor(Math.random()*7);
+ lastRepAt=elapsed;repSeconds=routine.length*.35;finishedRep=false
+}
+function nearChange(){
+ return blockLength?(blockNo+1)*blockLength-elapsed<=4:!!upcoming||goal-blockReps<=3||elapsed>=116
+}
+let upcoming=null,switchAt=0,lastRhythmHit=-10;
+function patternFor(n){
+ const l=$('stance').selectedIndex,r=1-l;
+ return [[l,l,r],[l,r],[l,r,l],[r,l,r]][n%4].map(i=>[1,i])
+}
+function flow(){
+ if(!blockLength){
+  if(state!=='rhythm')return;
+  if(finishedRep){
+   repSeconds=.45*repSeconds+.55*Math.min(2.5,elapsed-lastRepAt);lastRepAt=elapsed
+  }
+  const leadReps=Math.min(3,Math.max(1,Math.ceil(1.45/repSeconds)));
+  if(!upcoming&&goal-blockReps<=leadReps&&elapsed<117&&elapsed>=praiseEnd){
+   upcoming=patternFor(blockNo+1);
+   switchAt=elapsed+announce(upcoming)
+  }
+  if(!upcoming||!finishedRep||blockReps<goal||elapsed<switchAt||elapsed>=119)return;
+  blockNo++;routine=upcoming;upcoming=null;side=routine[0][1];
+  blockReps=comboPos=resetUntil=0;setGoal();return
+ }
+ const end=(blockNo+1)*blockLength;
+ if(end>=120||state!=='rhythm')return;
+ if(!upcoming&&elapsed>=end-1.9){
+  upcoming=patternFor(blockNo+1);
+  switchAt=Math.max(end,elapsed+announce(upcoming))
+ }
+ if(!upcoming||elapsed+1e-8<switchAt)return;
+ if(comboPos!==0&&elapsed-lastRhythmHit<1.5)return;
+ blockNo++;routine=upcoming;upcoming=null;
+ blockReps=comboPos=resetUntil=0;side=routine[0][1];
+}
 function cueBlock(resuming=false){
+ upcoming=null;lastRhythmHit=elapsed;
  if(!resuming){
-  let l=$('stance').selectedIndex,r=1-l;
-  routine=[[l,l,r],[l,r],[l,r,l],[r,l,r]][blockNo%4].map(i=>[1,i]);
+  routine=patternFor(blockNo);setGoal();
   comboPos=blockReps=0;xPad=yPad=toX=toY=fromX=fromY=changes=0;glide=1;untilMove=Math.random()<.5?2:3
  }
  samples=[[],[]];back=[false,false];kind=1;side=routine[comboPos][1];offset=.205;
@@ -295,10 +334,10 @@ function hitRhythm(ms){
   const m=motion(i,ms);
   if(m.reach<.345)back[i]=true;
   if(!back[i]||!m.punch||m.reach<=.36||gloves[i].position.distanceTo(poses[i].clone().add(arms[i].pivot.position).add(body.position).add(new V(0,0,.08)))>.165)continue;
-  back[i]=false;samples[i]=[];total++;impact(i,false,m.speed,true);
+  lastRhythmHit=elapsed;back[i]=false;samples[i]=[];total++;impact(i,false,m.speed,true);
   if(mode==='vr')try{pads[i]?.hapticActuators?.[0]?.pulse(.5,60)?.catch(()=>{})}catch{}
   if(side!==i){goodRun=0;comboPos=0;resetUntil=ms+350;sound(4)}
-  else{hit++;resetUntil=0;if(++comboPos===routine.length){comboPos=0;reps++;blockReps++;if(style!=="Fixed"&&--untilMove===0)newPosition()}credit(true,comboPos===0)}
+  else{hit++;resetUntil=0;if(++comboPos===routine.length){comboPos=0;reps++;blockReps++;finishedRep=true;if(style!=="Fixed"&&--untilMove===0)newPosition()}credit(true,comboPos===0)}
   side=routine[comboPos][1];break
  }
 }
@@ -460,9 +499,9 @@ if(['rhythm','evade','regroup'].includes(state)){
  presentPads(dt);if(state==='evade')t+=dt*(kind===2?1.24:1.57);
  else if(state==='regroup'){
   if((t+=dt)>.38){kind=1;state='rhythm';samples=[[],[]];back=[false,false];t=0}
- }else hitRhythm(ms);
+ }else {finishedRep=false;hitRhythm(ms)}
  if(elapsed>=120-1e-8){elapsed=120;state='end';sound(3)}
- else if(elapsed>=(blockNo+1)*blockLength-1e-8){blockNo++;cueBlock()}
+ else flow()
 }
 if(setStates.includes(state)){
  elapsed+=dt;t+=dt;
@@ -535,13 +574,13 @@ let left=Math.ceil(120-elapsed),clock=Math.floor(left/60)+':'+String(left%60).pa
 if(mode==='vr'&&!tracked)sign(state==='paused'?'ROUND PAUSED':'THE DOJO',missing,'Restore tracking to continue');
 else if(state==='ready')sign('道場    /    THE DOJO',mode==='menu'?'SENSEI':'Face forward',mode==='menu'?'Block   •   Duck   •   Punch':'Trigger to start   /   Exit scroll on right');
 else if(state==='paused')sign('ROUND PAUSED',reason,mode==='vr'&&outside?'Return to centre':action+' to resume');
-else if(state==='count'&&rhythm)sign('RHYTHM   /   '+blockLength+' second blocks',Math.ceil(wait),'Repeat at your own pace');
+else if(state==='count'&&rhythm)sign(blockLength?'RHYTHM   /   '+blockLength+' second blocks':'RHYTHM   /   Random reps',Math.ceil(wait),'Repeat at your own pace');
 else if(state==='evade')sign('RHYTHM   /   DEFENCE',slip?(slip<0?'←  SLIP LEFT':'SLIP RIGHT  →'):'DUCK',mode==='desk'?(slip?(slip<0?'←':'→'):'↓'):'Then repeat your combination',slip?'#ffbe54':'#ff7764');
 else if(state==='regroup')sign('BACK TO GUARD',result,'Same combination');
 else if(rhythm&&state==='end')sign(hit+' of '+total+' punches'+(evades?'   /   Dodges '+evaded+' of '+evades:''),''+reps+' COMBOS',action+' to train again');
 else if(state==='rhythm'||state==='call'){
  let pattern=routine.map(([k,i],j)=>{let name=i===$('stance').selectedIndex?'Jab':'Cross';return j===comboPos&&state==='rhythm'?'['+name+']':name}).join(' › ');
- sign(clock+'    /    Block '+(blockNo+1)+' of '+(120/blockLength)+'    /    '+Math.ceil((blockNo+1)*blockLength-elapsed)+'s',pattern,state==='call'?'Get ready':ms<resetUntil?'Reset to first punch':blockReps+' combos this block   /   '+reps+' total')
+ sign(!blockLength?clock+'   /   Pattern '+(blockNo+1)+'   /   '+reps+' combos':clock+'    /    Block '+(blockNo+1)+' of '+(120/blockLength)+'    /    '+Math.max(0,Math.ceil((blockNo+1)*blockLength-elapsed))+'s',pattern,state==='call'?'Get ready':upcoming?'Next   /   '+upcoming.map(m=>m[1]===$('stance').selectedIndex?'Jab':'Cross').join(' › '):ms<resetUntil?'Reset to first punch':blockReps+' combos this block   /   '+reps+' total')
 }
 else if(state==='count')sign('Speed '+($('pace').selectedIndex+1)+' of 10    /    '+($('sets').value==='Only'?'Count drills':$('drill').value),Math.ceil(wait),(mode==='vr'?'Headset height  '+Math.round(H*100)+' cm':'Desktop practice')+'   /   Hands up');
 else if(state==='order')sign('COUNT YOUR OWN',pairs?'TEN JAB–CROSSES':'TEN JABS',(lead?'Right':'Left')+' leads   /   '+(pairs?'10 pairs':'10 punches'));
