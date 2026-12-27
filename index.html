@@ -1,14 +1,16 @@
-<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.12</title>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.13</title>
 <style>
 body{margin:0;background:#171415;color:#fff1d6;font:16px system-ui}canvas{display:block}section{position:fixed;left:4%;top:50%;transform:translateY(-50%);background:#171519f5;border:1px solid #ffd89250;padding:clamp(16px,3vw,42px);border-radius:16px;width:min(310px,80vw);max-height:85vh;overflow:auto}h1{font:normal 54px Georgia;margin:14px 0}b{font: bold 12px system-ui;letter-spacing:3px;color:#ffc17c}p{line-height:1.55;color:#e1d5c8}button,select{background:#393234;color:inherit;padding:12px;border:none;border-radius:6px;font:bold 15px system-ui;cursor:pointer}button{width:100%;margin-top:10px}#vr{background:#ef613f;color:white}select{float:right;padding:5px}small{display:block;margin-top:14px;color:#dfcbb9}footer{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);background:#191621df;padding:10px;width:max-content;max-width:90%;text-align:center;border-radius:8px}i{font-style:normal}
 #menu{scrollbar-width:thin}#menu h1{font-size:40px;margin:4px 0}#menu p{font-size:14px;margin:9px 0}#menu input{float:right}#menu button:disabled{opacity:.45}#menu #listen{padding:7px}#menu small{font-size:13px}#menu{padding:18px 24px}#launch{position:sticky;bottom:-18px;background:#171519;padding:4px 0 12px;display:flex;gap:6px}</style>
-<section id="menu"><b>道場　 /　TRAINING　01</b><h1>The Dojo</h1>Two minutes with Sensei
+<section id="menu"><b>道場　 /　TRAINING　01</b><h1>The Dojo</h1>Two minutes with Sensei<br><br><label>Mode <select id="training"><option>Rhythm</option><option>Reflex</option></select></label><br><br>
+<div id="rhythmOptions"><label>Block length <select id="length"><option>30</option><option>15</option></select> seconds</label>
+<small>Repeat one combination at your own pace. Both pads stay up. Green marks your next hand. Return to guard between punches. The clock counts punching time.</small></div><div id="legend">
 <p><i style="color:#77caff">● Block</i> close to your face, glove steady.<br><i style="color:#ff8268">● Duck</i> under the flat bar.<br><i style="color:#ffbe54">● Slip</i> towards the high end of the angled bar. Move your head sideways, feet planted.<br><i style="color:#71efbc">● Punch</i> with the hand marked L or R, even across centre.</p>
-<label>Stance <select id="stance"><option>Orthodox</option><option>Southpaw</option></select></label><br><br>
+</div><label>Stance <select id="stance"><option>Orthodox</option><option>Southpaw</option></select></label><br><br>
 <label>Combo voice <select id="coach"><option>Technical</option><option>Directional</option><option>Numerical</option><option>Off</option></select></label>
 <small id="guide"></small><button id="listen">Hear left · left · right</button><br><br>
 <label>Voice <input id="voice" type="range" min="0" max="1" step=".05" value=".85"></label><br>
-<label>Effects <input id="volume" type="range" min="0" max="1" step=".05" value=".65"></label><br><br><label>Drills <select id="drill"><option>Mixed</option><option>Combinations</option><option>Singles</option></select></label><br><br><label>Count drills <select id="sets"><option>Surprise</option><option>Only</option><option>Off</option></select></label><small>Ten jabs or ten jab–cross pairs. Count your own, then hold guard for 1 second. Choose Only to practise.</small><br><label>Pace <select id="pace"><option value="0.8" >1 · 0.8×</option><option value="1.25" >2 · 1.25×</option><option value="1.7" >3 · 1.7×</option><option value="2.1" >4 · 2.1×</option><option value="2.5" selected>5 · 2.5×</option><option value="2.65" >6 · 2.65×</option><option value="2.8" >7 · 2.8×</option><option value="3" >8 · 3×</option><option value="3.2" >9 · 3.2×</option><option value="3.4" >10 · 3.4×</option></select></label><p>Clear space within arm’s reach. Stay planted, use wrist straps and keep movements small. Short air punches only.</p>
+<label>Effects <input id="volume" type="range" min="0" max="1" step=".05" value=".65"></label><br><br><div id="reflexOptions"><label>Drills <select id="drill"><option>Mixed</option><option>Combinations</option><option>Singles</option></select></label><br><br><label>Count drills <select id="sets"><option>Surprise</option><option>Only</option><option>Off</option></select></label><small>Ten jabs or ten jab–cross pairs. Count your own, then hold guard for 1 second. Choose Only to practise.</small><br><label>Pace <select id="pace"><option value="0.8" >1 · 0.8×</option><option value="1.25" >2 · 1.25×</option><option value="1.7" >3 · 1.7×</option><option value="2.1" >4 · 2.1×</option><option value="2.5" selected>5 · 2.5×</option><option value="2.65" >6 · 2.65×</option><option value="2.8" >7 · 2.8×</option><option value="3" >8 · 3×</option><option value="3.2" >9 · 3.2×</option><option value="3.4" >10 · 3.4×</option></select></label></div><p>Clear space within arm’s reach. Stay planted, use wrist straps and keep movements small. Short air punches only.</p>
 <div id="launch"><button id="vr">Enter VR</button><button id="demo">Desktop practice</button></div><small id="msg">Face forward in your usual boxing stance. Pull a trigger to centre and start. Hold X on the left controller for half a second to pause. Pull a trigger to resume. Point at the scroll on the right and pull the trigger to exit before or after a round or while paused. Hold Y to exit anytime.</small></section>
 <footer id="keys" hidden>A / D · block left / right　 ↓ · duck　 ← / → · slip　 J / L · punch left / right　 Space · pause　 Esc · menu</footer>
 <script>
@@ -60,8 +62,15 @@ cyl(W,dark,0,.09,-.94,.38,.16);cyl(W,gold,0,.18,-.94,.27,.035);
 for(let r of [1,1.04])mesh(W,new T.RingGeometry(r,r+.012,96),gold,0,.023,-.94,true).rotation.x=-Math.PI/2;
 for(let y of [-.88,-.64,-.38,-.08])cyl(body,dark,0,y,0,.145,.08);
 let head=group(body,0,-.04,0);cyl(head,0xb56138,0,.145,0,.155,.27);cyl(head,dark,0,.15,0,.16,.097);box(head,0xffcd74,0,.15,.158,.126,.018,.012,true);cyl(head,gold,0,.29,0,.16,.023);
+box(body,wood,0,-.32,.119,.316,.113,.085);
+box(body,dark,0,-.32,.164,.32,.086,.014);
+function joinRod(rod,pad){
+ const v=pad.position.clone();v.z-=.173;
+ rod.position.copy(v).multiplyScalar(.5);rod.position.z+=.173;
+ rod.scale.z=v.length();rod.quaternion.setFromUnitVectors(new V(0,0,1),v.normalize())
+}
 let arms=[-1,1].map(s=>{
-let pivot=group(body,s*.11,-.32,0);ball(pivot,gold,0,0,0,.085);
+let pivot=group(body,s*.11,-.32,0);ball(pivot,gold,0,0,.174,.054);
 let rod=disc(pivot,wood,0,0,0,.048,1),pad=group(pivot);
 disc(pad,dark,0,0,0,.124,.105);let face=disc(pad,gold,0,0,.058,.102,.018,true);
 disc(pad,dark,0,0,.07,.076,.012);let dot=disc(pad,gold,0,0,.08,.044,.01,true);
@@ -157,21 +166,20 @@ function showImpact(ms){
  arms.forEach(({pad,rod,face,dot,s},i)=>{
  const r=impacts[i],age=(ms-r.at)/1000;
  pad.rotation.set(0,0,0);pad.scale.set(1,1,1);
- if(age<0||age>.285||mode==='menu'||!['rest','play','work','brief'].includes(state)){r.at=-Infinity;return}
+ if(age<0||age>.285||mode==='menu'||!['rest','play','work','brief','rhythm','call'].includes(state)){r.at=-Infinity;return}
  const repeated=state==='play'&&kind<2&&i===padIndex;
  const recovery=Math.min(1,Math.max(0,(age-.075)/.21));
  const blend=recovery*recovery*(3-2*recovery);
  const kick=Math.sin(age*32)*Math.exp(-age*15)*1.9*r.power;
  if(!r.count&&!repeated)pad.position.lerp(r.point,1-blend);
- pad.position.z-=kick*(repeated?.032:.081);
+ pad.position.z=Math.max(.248,pad.position.z-kick*(repeated?.032:.081));
  pad.rotation.x=-kick*.095;pad.rotation.y=kick*s*.14;
  pad.scale.z=1-.17*kick;pad.scale.x=pad.scale.y=1+.035*kick;
- if(!repeated&&state!=='work'&&age<.14){
+ if(!repeated&&state!=='rhythm'&&state!=='work'&&age<.14){
  face.material.color.set(r.block?blue:green).lerp(new T.Color(gold),age/.14);
  dot.material.color.copy(face.material.color)
  }
- rod.position.copy(pad.position).multiplyScalar(.5);rod.scale.z=pad.position.length();
- rod.quaternion.setFromUnitVectors(new V(0,0,1),pad.position.clone().normalize())
+ joinRod(rod,pad)
  })
 }
 function motion(i,ms){
@@ -229,14 +237,41 @@ function preview(){
  let [k,i]=move;
  return 'Next   /   '+(k<2?(k?'Punch ':'Block ')+(i?'R':'L'):['','','Duck','Slip L','Slip R'][k])
 }
+let rhythm=false,blockLength=30,blockNo=0,comboPos=0,blockReps=0,reps=0,resetUntil=0;
+function chooseMode(){
+ let fixed=$('training').value==='Rhythm';
+ $('legend').hidden=$('reflexOptions').hidden=fixed;$('rhythmOptions').hidden=!fixed
+}
+$('training').onchange=chooseMode;chooseMode();
+function cueBlock(resuming=false){
+ if(!resuming){
+  let l=$('stance').selectedIndex,r=1-l;
+  routine=[[l,l,r],[l,r],[l,r,l],[r,l,r]][blockNo%4].map(i=>[1,i]);
+  comboPos=blockReps=0
+ }
+ samples=[[],[]];back=[false,false];kind=1;side=routine[comboPos][1];offset=.205;
+ briefTime=Math.max(1.1,announce(routine));state='call';t=0;resetUntil=0
+}
+function hitRhythm(ms){
+ for(let i=0;i<2;i++){
+  const m=motion(i,ms);
+  if(m.reach<.345)back[i]=true;
+  if(!back[i]||!m.punch||m.reach<=.36||gloves[i].position.distanceTo(new V(i?.145:-.145,H-.205,-.47))>.165)continue;
+  back[i]=false;samples[i]=[];total++;impact(i,false,m.speed,true);
+  if(mode==='vr')try{pads[i]?.hapticActuators?.[0]?.pulse(.5,60)?.catch(()=>{})}catch{}
+  if(side!==i){comboPos=0;resetUntil=ms+350;sound(4)}
+  else{hit++;resetUntil=0;if(++comboPos===routine.length){comboPos=0;reps++;blockReps++}}
+  side=routine[comboPos][1]
+ }
+}
 function start(){
 if(mode==='vr'&&!tracked)return;
 if(state==='paused'){if(setStates.includes(old))returnSet=old;if(old==='play'||old==='brief')step--;state='count';wait=3;t=0;return}
 if(!['ready','end'].includes(state))return;
 if(mode==='vr')align();
-returnSet=false;setsWon=setsDone=0;nextPair=Math.random()<.5;due=14+Math.random()*9;replay=false;pace=+$('pace').value;elapsed=hit=total=chain=best=t=0;bag=[];routine=[];step=-1;patterns=[];won=attempts=0;state='count';wait=3}
+returnSet=false;setsWon=setsDone=0;nextPair=Math.random()<.5;due=14+Math.random()*9;rhythm=$('training').value==='Rhythm';blockLength=+$('length').value;blockNo=reps=0;old='';replay=false;pace=+$('pace').value;elapsed=hit=total=chain=best=t=0;bag=[];routine=[];step=-1;patterns=[];won=attempts=0;state='count';wait=3}
 let reason='',gap=0,xHold=0,missing='',outside=false;
-function pause(cause='Manual pause'){if([...setStates,'count','brief','play','rest'].includes(state)){stopCalls();replay=true;reason=cause;old=state;state='paused'}}
+function pause(cause='Manual pause'){if([...setStates,'rhythm','call','count','brief','play','rest'].includes(state)){stopCalls();replay=true;reason=cause;old=state;state='paused'}}
 function menu(){stopCalls();replay=false;mode='menu';state='ready';W.position.set(0,0,0);W.rotation.y=0;raw.set(0,1.62,0);forward.set(0,0,-1);align();$('menu').hidden=false;$('keys').hidden=true;held={}}
 $('demo').onclick=()=>{unlock();mode='desk';$('menu').hidden=true;$('keys').hidden=false;start()};
 onkeydown=e=>{held[e.code]=true;if(e.repeat||mode!=='desk')return;if(e.code==='Escape')menu();if(e.code==='Space'){e.preventDefault();if(['paused','end'].includes(state))start();else pause()}};
@@ -330,7 +365,7 @@ if(!tracked){
 }else{
 let down=mode==='desk'&&held.ArrowDown;
 C.position.set(mode==='menu'?-.61:held.ArrowLeft?-.19:held.ArrowRight?.19:0,H-(down?.29:0),mode==='menu'?1.09:0);C.rotation.x=mode==='menu'?-.11:0;eye.copy(C.position);
-gloves.forEach((g,i)=>{let tap=held[i?'KeyL':'KeyJ'],block=held[i?'KeyD':'KeyA'];g.position.lerp(new V(tap&&kind===1?(state==="work"?(i?.145:-.145):aimX):(i?1:-1)*(block?.115:.21),H-(tap?offset:block?.16:.36),tap?-.46:block?-.315:-.255),Math.min(1,dt*23))})}
+gloves.forEach((g,i)=>{let tap=held[i?'KeyL':'KeyJ'],block=held[i?'KeyD':'KeyA'];g.position.lerp(new V(tap&&kind===1?((state==="work"||state==="rhythm")?(i?.145:-.145):aimX):(i?1:-1)*(block?.115:.21),H-(tap?offset:block?.16:.36),tap?-.46:block?-.315:-.255),Math.min(1,dt*23))})}
 return true}
 function sequence(){
  return routine.map(([k,i],n)=>{let label=k<2?(k?'Punch ':'Block ')+(i?'R':'L'):['','','Duck','Slip L','Slip R'][k];return state!=='brief'&&n===step?'['+label+']':label}).join('  ›  ')
@@ -373,7 +408,13 @@ state='rest';t=0}
 function frameLoop(ms,frame){
 let dt=Math.min(.08,(ms-last)/1000);last=ms;
 if(!input(frame,dt))return;
-if(state==='count'&&(wait-=dt)<=0){sound(3);next()}
+if(state==='count'&&(wait-=dt)<=0){sound(3);if(rhythm)cueBlock(routine.length>0);else next()}
+if(state==='call'&&(t+=dt)>=briefTime){state='rhythm';t=0}
+if(state==='rhythm'){
+ elapsed+=dt;hitRhythm(ms);
+ if(elapsed>=120-1e-8){elapsed=120;state='end';sound(3)}
+ else if(elapsed>=(blockNo+1)*blockLength-1e-8){blockNo++;cueBlock()}
+}
 if(setStates.includes(state)){
  elapsed+=dt;t+=dt;
  if(state==='order'&&t>=briefTime){state='work';t=0}
@@ -398,11 +439,12 @@ const slip=kind===3?-1:kind===4?1:0;
 sweep.rotation.z=slip*.91;
 stripe.material.color.set(slip?0xffac23:red);
 stem.position.y=slip?.045:-.083;
-sweep.visible=stem.visible=swing;sweep.position.set(0,stem.position.y,.16+p*.94);stem.scale.z=sweep.position.z;stem.position.z=sweep.position.z/2;
+sweep.visible=stem.visible=swing;sweep.position.set(0,stem.position.y,Math.max(.22,.16+p*.94));stem.scale.z=sweep.position.z-.16;stem.position.z=.16+stem.scale.z/2;
 head.rotation.x=state==='end'?.48:0;
-offset=state==="work"?.205:drop+.021*Math.sin(phase+t*3.5);
+offset=(state==="work"||state==="rhythm"||state==="call")?.205:drop+.021*Math.sin(phase+t*3.5);
 arms.forEach(({pivot,pad,rod,face,dot,s},i)=>{
-let active=state==='work'?(pairs||i===lead):live&&padIndex===i&&kind<2;
+let fixed=state==='rhythm'||state==='call';
+let active=fixed?i===side:state==='work'?(pairs||i===lead):live&&padIndex===i&&kind<2;
 badges[i].visible=active&&kind===1;
 if(badges[i].visible)badges[i].material.map=letters[state==="work"?i:side];
 const burst=kind===1&&step>0&&routine[step-1][0]===1;
@@ -410,9 +452,9 @@ let depth=active?(kind===0?.17+.54*p:.17+.22*Math.min(1,t*(burst?5:3))):.15;
 // Draw the pad in early enough for contact during extension.
 let u=active?Math.min(1,kind===0?p*1.55:t*3):0;
 let inward=(kind===1?.225-Math.abs(aimX):.125)*u*u*(3-2*u);
-pad.position.set(s*(.115-inward),active&&kind===0?.16:active?-.11+(.43-offset)*u*u*(3-2*u):-.11,depth);
-if(state==='work'&&active)pad.position.set(s*.035,.115,.39);rod.position.copy(pad.position).multiplyScalar(.5);rod.scale.z=pad.position.length();rod.quaternion.setFromUnitVectors(new V(0,0,1),pad.position.clone().normalize());
-dot.material.color.set(face.material.color.set(active?(kind?green:blue):gold))});
+pad.position.set(s*(.115-inward),active&&kind===0?.16:active?-.11+(.43-offset)*u*u*(3-2*u):-.11,Math.max(.25,depth));
+if(fixed||(state==='work'&&active))pad.position.set(s*.035,.115,.39);joinRod(rod,pad);
+dot.material.color.set(face.material.color.set(active?(kind?green:blue):fixed?0x64777a:gold))});
 if(live){if(!cue&&kind!==1&&p>.23){cue=true;sound(2,slip?-slip*.4:kind===2?0:side?.5:-.5)}
 if(swing){
 let dz=sweep.position.z-.94-eye.z;
@@ -444,6 +486,12 @@ let left=Math.ceil(120-elapsed),clock=Math.floor(left/60)+':'+String(left%60).pa
 if(mode==='vr'&&!tracked)sign(state==='paused'?'ROUND PAUSED':'THE DOJO',missing,'Restore tracking to continue');
 else if(state==='ready')sign('道場    /    THE DOJO',mode==='menu'?'SENSEI':'Face forward',mode==='menu'?'Block   •   Duck   •   Punch':'Trigger to start   /   Exit scroll on right');
 else if(state==='paused')sign('ROUND PAUSED',reason,mode==='vr'&&outside?'Return to centre':action+' to resume');
+else if(state==='count'&&rhythm)sign('RHYTHM   /   '+blockLength+' second blocks',Math.ceil(wait),'Repeat at your own pace');
+else if(rhythm&&state==='end')sign(hit+' of '+total+' punches in order',''+reps+' COMBOS',action+' to train again');
+else if(state==='rhythm'||state==='call'){
+ let pattern=routine.map(([k,i],j)=>{let name=i===$('stance').selectedIndex?'Jab':'Cross';return j===comboPos&&state==='rhythm'?'['+name+']':name}).join(' › ');
+ sign(clock+'    /    Block '+(blockNo+1)+' of '+(120/blockLength)+'    /    '+Math.ceil((blockNo+1)*blockLength-elapsed)+'s',pattern,state==='call'?'Get ready':ms<resetUntil?'Reset to first punch':blockReps+' combos this block   /   '+reps+' total')
+}
 else if(state==='count')sign('Speed '+($('pace').selectedIndex+1)+' of 10    /    '+($('sets').value==='Only'?'Count drills':$('drill').value),Math.ceil(wait),(mode==='vr'?'Headset height  '+Math.round(H*100)+' cm':'Desktop practice')+'   /   Hands up');
 else if(state==='order')sign('COUNT YOUR OWN',pairs?'TEN JAB–CROSSES':'TEN JABS',(lead?'Right':'Left')+' leads   /   '+(pairs?'10 pairs':'10 punches'));
 else if(state==='work')sign('COUNT YOUR OWN',pairs?'JAB   ›   CROSS':'JAB','Hold guard for 1 second to finish');
