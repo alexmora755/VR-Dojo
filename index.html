@@ -1,10 +1,10 @@
-<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.18</title>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.20</title>
 <style>
 body{margin:0;background:#171415;color:#fff1d6;font:16px system-ui}canvas{display:block}section{position:fixed;left:4%;top:50%;transform:translateY(-50%);background:#171519f5;border:1px solid #ffd89250;padding:clamp(16px,3vw,42px);border-radius:16px;width:min(310px,80vw);max-height:85vh;overflow:auto}h1{font:normal 54px Georgia;margin:14px 0}b{font: bold 12px system-ui;letter-spacing:3px;color:#ffc17c}p{line-height:1.55;color:#e1d5c8}button,select{background:#393234;color:inherit;padding:12px;border:none;border-radius:6px;font:bold 15px system-ui;cursor:pointer}button{width:100%;margin-top:10px}#vr{background:#ef613f;color:white}select{float:right;padding:5px}small{display:block;margin-top:14px;color:#dfcbb9}footer{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);background:#191621df;padding:10px;width:max-content;max-width:90%;text-align:center;border-radius:8px}i{font-style:normal}
 #menu{scrollbar-width:thin}#menu h1{font-size:40px;margin:4px 0}#menu p{font-size:14px;margin:9px 0}#menu input{float:right}#menu button:disabled{opacity:.45}#menu #listen{padding:7px}#menu small{font-size:13px}#menu{padding:18px 24px}#launch{position:sticky;bottom:-18px;background:#171519;padding:4px 0 12px;display:flex;gap:6px}</style>
-<section id="menu"><b>道場　 /　TRAINING　01</b><h1>The Dojo</h1>Two minutes with Sensei<br><br><label>Mode <select id="training"><option>Rhythm</option><option>Reflex</option></select></label><br><br>
+<section id="menu"><b>道場　 /　TRAINING　01</b><h1>The Dojo</h1>Two minutes with Sensei<br><br><label>Trainer <select id="master"><option>Asura</option><option>Traditional</option></select></label><small id="masterNote"></small><br><br><label>Distance <select id="distance"><option value="0">Original</option><option value=".1">+10 cm</option><option selected value=".15">+15 cm</option><option value=".2">+20 cm</option></select></label><small>Choose a comfortable reach with a soft elbow. Stay planted.</small><br><label>Mode <select id="training"><option>Rhythm</option><option>Reflex</option></select></label><br><br>
 <div id="rhythmOptions"><label>Switch after <select id="length"><option value="0">Random reps</option><option value="30">30 seconds</option><option value="15">15 seconds</option></select></label>
-<small>Random reps aims for 6–12 combinations. Follow the green pad at each change. Repeat at your own pace. Green marks your next hand. Keep punching through the next call and finish your current pattern before switching.</small><br><label>Pad movement <select id="movement"><option>Move + defend</option><option>Move only</option><option>Fixed</option></select></label><small id="moveHelp"></small><label id="staffOption"><input type="checkbox" id="staffOn"> Side swings</label><small id="staffHelp">Blue staff • hold the matching glove up and forward on that side. Keep controllers clear of your headset. A / D on desktop.</small></div><div id="legend">
+<small>Random reps aims for 6–12 combinations. Follow the green pad at each change. Repeat at your own pace. Green marks your next hand. Keep punching through the next call and finish your current pattern before switching.</small><br><label>Pad movement <select id="movement"><option>Move + defend</option><option>Move only</option><option>Fixed</option></select></label><small id="moveHelp"></small><label id="staffOption"><input type="checkbox" id="staffOn"> Side swings</label> <select id="staffMode"><option>Guard check</option><option>Random</option></select><small id="staffHelp">Guard check targets a hand that stays low. Blue staff • hold the matching glove up and forward on that side. Keep controllers clear of your headset. A / D on desktop.</small></div><div id="legend">
 <p><i style="color:#77caff">● Block</i> close to your face, glove steady.<br><i style="color:#ff8268">● Duck</i> under the flat bar.<br><i style="color:#ffbe54">● Slip</i> towards the high end of the angled bar. Move your head sideways, feet planted.<br><i style="color:#71efbc">● Punch</i> with the hand marked L or R, even across centre.</p>
 </div><label>Stance <select id="stance"><option>Orthodox</option><option>Southpaw</option></select></label><br><br>
 <label>Combo voice <select id="coach"><option>Technical</option><option>Directional</option><option>Numerical</option><option>Off</option></select></label>
@@ -57,8 +57,13 @@ for(let i=-3;i<=3;i++)plank(wood,x,2.95+i*.08,z,.32,Math.abs(i)==3?.046:.009,.32
 plank(dark,0,4.6,0,12,.2,12);for(let i=-8;i<=8;i++)plank(wood,i*.7,4.36,0,.12,.3,11);
 let batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),parts.length);
 parts.forEach(([c,x,y,z,a,b,d],i)=>{batch.setMatrixAt(i,new T.Matrix4().makeScale(a,b,d).setPosition(x,y,z));batch.setColorAt(i,new T.Color(c))});room.add(batch);
-let H=1.62,body=group(W,0,H,-.94),base=cyl(W,wood,0,.75,-.94,.133,1.5);
-cyl(W,dark,0,.09,-.94,.38,.16);cyl(W,gold,0,.18,-.94,.27,.035);
+let extraReach=0;let H=1.62,body=group(W,0,H,-.94),base=cyl(W,wood,0,.75,-.94,.133,1.5);
+const feet=[cyl(W,dark,0,.09,-.94,.38,.16),cyl(W,gold,0,.18,-.94,.27,.035)];
+function setDistance(){
+ extraReach=+$('distance').value;
+ for(let obj of [body,base,...feet])obj.position.z=-.94-extraReach
+}
+$('distance').onchange=setDistance;setDistance();
 for(let r of [1,1.04])mesh(W,new T.RingGeometry(r,r+.012,96),gold,0,.023,-.94,true).rotation.x=-Math.PI/2;
 for(let y of [-.88,-.64,-.38,-.08])cyl(body,dark,0,y,0,.145,.08);
 let head=group(body,0,-.04,0);cyl(head,0xb56138,0,.145,0,.155,.27);cyl(head,dark,0,.15,0,.16,.097);box(head,0xffcd74,0,.15,.158,.126,.018,.012,true);cyl(head,gold,0,.29,0,.16,.023);
@@ -79,8 +84,94 @@ let arms=[-1,1].map(s=>{
 disc(pad,dark,0,0,0,.124,.105);let face=disc(pad,gold,0,0,.058,.102,.018,true);
 disc(pad,dark,0,0,.07,.076,.012);let dot=disc(pad,gold,0,0,.08,.044,.01,true);
 return {pivot,pad,face,dot,s}});
+const harness=group(body),helm=group(head),lacquer=0x832422,bronze=0xf2b654,ink=0x231c23;
+let six=true,tier=1,deploy=1,pendingTier=null;
+const tiers=[.15,0,-.145],home=(k,s)=>new V(s*(k===1?.55:.475),.105-.323*k,.115);
+function beam(p,a,b,w,d,c){
+ const m=box(p,c,0,0,0,w,d,1);span(m,a,b);return m
+}
+const axis=new V(0,0,1);
+function span(o,a,b){
+ const dir=b.clone().sub(a);o.position.lerpVectors(a,b,.5);o.scale.z=dir.length();o.quaternion.setFromUnitVectors(axis,dir.normalize())
+}
+function hinge(p,r){
+ const j=group(p);ball(j,ink,0,0,0,r);disc(j,bronze,0,0,r*.63,r*.82,.035);disc(j,wood,0,0,r*.92,r*.49,.018);disc(j,bronze,0,0,r*1.08,r*.22,.016);return j
+}
+// Kabuto, cheek guards and split crest
+ball(helm,ink,0,.249,-.016,.183).scale.y=.78;
+cyl(helm,lacquer,0,.246,0,.202,.044);cyl(helm,bronze,0,.231,0,.207,.012);
+box(helm,ink,0,.22,.158,.345,.022,.131).rotation.x=.12;
+disc(helm,bronze,0,.302,.181,.045,.026);disc(helm,lacquer,0,.302,.20,.029,.015);
+for(let s of [-1,1]){
+ let horn=new T.Shape();horn.moveTo(0,.284);horn.quadraticCurveTo(.12,.28,.249,.48);horn.quadraticCurveTo(.215,.299,.04,.264);horn.lineTo(0,.284);
+ let blade=mesh(helm,new T.ExtrudeGeometry(horn,{depth:.016,bevelEnabled:false}),bronze,0,0,.17);blade.scale.x=s;
+ for(let j=0;j<3;j++)box(helm,j%2?wood:lacquer,s*(.163+.013*j),.19-.05*j,-.025,.06,.046,.205).rotation.z=s*.22;
+ box(helm,lacquer,s*.097,.069,.128,.079,.109,.045).rotation.z=s*.23;
+ box(helm,0xffb54c,s*.065,.151,.161,.066,.013,.016,true).rotation.z=s*.18
+}
+for(let j=0;j<3;j++)box(helm,ink,0,.035+j*.023,.157,.098,.014,.024);
+for(let j=0;j<6;j++){
+ let w=.38-j*.029,y=-.392-j*.073;
+ box(harness,j%2?0x6c201e:lacquer,0,y,.078,w,.066,.175);
+ box(harness,bronze,0,y-.022,.169,w,.006,.009)
+}
+disc(harness,ink,0,-.34,.185,.087,.035);disc(harness,bronze,0,-.34,.208,.071,.016);
+disc(harness,lacquer,0,-.34,.224,.052,.018);
+const limbs=[];
+for(let k=0;k<3;k++)for(let i=0;i<2;i++){
+ const s=i?1:-1,root=new V(.21*s,-.087-k*.175,-.125),rest=home(k,s);
+ beam(harness,new V(0,root.y,-.08),root,.084,.075,ink);
+ hinge(harness,.074).position.copy(root);
+ const elbow=hinge(harness,.065),wrist=hinge(harness,.048),links=[];
+ for(let j=0;j<2;j++){
+  const seg=group(harness);
+  box(seg,0x9b5030,0,0,0,.072,.069,1);
+  box(seg,0x4a251b,0,.036,0,.026,.006,.91);
+  for(let q of [-1,1])box(seg,bronze,0,0,q*.35,.08,.078,.068);
+  links.push(seg)
+ }
+ const folded=group(harness);
+ disc(folded,ink,0,0,0,.118,.088);disc(folded,lacquer,0,0,.046,.104,.017);
+ disc(folded,bronze,0,0,.057,.077,.008);disc(folded,0x402329,0,0,.065,.069,.01);
+ for(let n=0;n<k+1;n++)box(folded,bronze,(n-k/2)*.025,0,.076,.011,.045,.006);
+ limbs.push({k,i,s,root,rest,elbow,wrist,links,folded,f:0,from:new V()})
+}
+function changeTier(k){
+ if(k===tier)return;
+ for(const l of limbs)if(l.k===tier){
+  l.from.copy(arms[l.i].pivot.position).add(arms[l.i].pad.position);l.f=1
+ }
+ tier=k;deploy=0
+}
+function drawLimbs(dt){
+ if(!six)return;
+ for(const l of limbs){
+  const {k,i,s,root,rest,elbow,wrist,links,folded}=l;
+  const open=k===tier;folded.visible=!open;
+  if(!open){
+   l.f=Math.max(0,l.f-dt/.37);const f=l.f*l.f*(3-2*l.f);
+   folded.position.lerpVectors(rest,l.from,f);folded.position.z-=.09*Math.sin(f*Math.PI);
+   folded.rotation.y=-s*.32*(1-f)
+  }
+  const tip=open?arms[i].pad.position.clone().add(arms[i].pivot.position):folded.position.clone();
+  tip.z-=.065;wrist.position.copy(tip);
+  // Two telescoping links meet at an outward-facing elbow.
+  const v=tip.clone().sub(root),len=v.length();v.normalize();
+  const bend=new V(s,(1-k)*.85,-.32);bend.addScaledVector(v,-bend.dot(v)).normalize();
+  const lift=Math.sqrt(Math.max(.012,.345**2-len*len*.25));
+  elbow.position.lerpVectors(root,tip,.5).addScaledVector(bend,lift);
+  span(links[0],root,elbow.position);span(links[1],elbow.position,tip)
+ }
+}
+function selectMaster(){
+ six=$('master').value==='Asura';harness.visible=helm.visible=six;tier=1;deploy=1;pendingTier=null;
+ for(const l of limbs)l.f=0;
+ $('masterNote').textContent=six?'Six arms • moving Rhythm drills alternate high, middle and low pads. Punch the green target.':'Original two-pad trainer.'
+}
+$('master').onchange=selectMaster;selectMaster();
+
 let guardTime=0;
-const staff=group(body);staff.visible=false;
+const staff=group(body);staff.visible=false;staff.scale.z=2;
 disc(staff,wood,0,0,.34,.024,.68);
 disc(staff,dark,0,0,.55,.053,.3);
 for(let z of [.42,.56,.68])disc(staff,blue,0,0,z,.055,.029,true);
@@ -233,9 +324,9 @@ function countHands(ms,dt){
  for(let i=0;i<2;i++){
  const m=motion(i,ms),hand=gloves[i].position;
  if(m.reach<.345)back[i]=true;
- if(!back[i]||!m.punch||m.reach<=.36)continue;
+ if(!back[i]||!m.punch||m.reach<=.36+extraReach)continue;
  const x=(pairs?i:lead)? .145:-.145;
- if(hand.distanceTo(new V(x,H-.205,-.47))>.165)continue;
+ if(hand.distanceTo(new V(x,H-.205,-.47-extraReach))>.165)continue;
  back[i]=false;samples[i]=[];contacts.push(i);idle=0;impact(pairs?i:lead,false,m.speed,true);
  if(mode==='vr')try{pads[i]?.hapticActuators?.[0]?.pulse(.52,65)?.catch(()=>{})}catch{}
  }
@@ -251,7 +342,7 @@ let rhythm=false,blockLength=30,blockNo=0,comboPos=0,blockReps=0,reps=0,resetUnt
 let xPad=0,yPad=0,fromX=0,fromY=0,toX=0,toY=0,glide=1,untilMove=0,changes=0,evaded=0,evades=0,defBag=[],style='';
 $('movement').onchange=()=>{$('moveHelp').textContent=['Pads shift after 2 or 3 complete patterns. Every second shift adds a duck or slip. Resume the same pattern.','Both pads shift together after 2 or 3 complete patterns.','Both pads stay in place for the block.'][$('movement').selectedIndex]};
 const explainMove=$('movement').onchange;
-$('movement').onchange=()=>{explainMove();$('staffOption').hidden=$('staffHelp').hidden=$('movement').value!=='Move + defend'};
+$('movement').onchange=()=>{explainMove();$('staffMode').hidden=$('staffOption').hidden=$('staffHelp').hidden=$('movement').value!=='Move + defend'};
 $('movement').onchange();
 const compliments=[[105.67745833333333, 0.8135833333333333], [106.54104166666667, 0.7747083333333333], [107.36575, 0.9213333333333333], [108.33708333333334, 0.8912916666666667], [109.278375, 0.7722083333333334], [110.10058333333333, 0.57225], [110.72283333333333, 1.0129166666666667], [111.78575, 0.8105416666666667], [112.64629166666667, 0.7285], [113.42479166666666, 0.9541666666666667], [114.42895833333333, 1.0715833333333333], [115.55054166666666, 0.935625], [116.53616666666667, 1.0307083333333333], [117.616875, 0.8691666666666666], [118.53604166666666, 0.6105833333333334], [119.196625, 0.46591666666666665]];
 let praiseEnd=0,praisePool=[],goodRun=0,duePraise=0,praised=0;
@@ -268,25 +359,34 @@ function credit(ok,finish){
 // The pad poses are independent of the brief recoil applied after rendering a hit.
 const poses=arms.map(a=>a.pad.position.clone()),meet=[0,0];
 function presentPads(dt){
+ if(six&&pendingTier!==null&&state!=='evade'){changeTier(pendingTier);pendingTier=null}
+ if(six&&state!=='evade'&&deploy<1)deploy=Math.min(1,deploy+dt/.32);
  for(let i=0;i<2;i++){
   const s=i?1:-1,defending=state==='evade',ready=state==='rhythm'&&side===i;
   const reach=eye.z-gloves[i].position.z;
   const advance=ready?.36+.64*T.MathUtils.clamp((reach-.215)/.105,0,1):0;
   meet[i]+=(advance-meet[i])*(1-Math.exp(-dt*48));
   let m=meet[i],target=defending?new V(s*.11,-.07,.28):new V(xPad+s*(.055-.068*m),.115+yPad,.365+.125*m);
-  poses[i].lerp(target,1-Math.exp(-dt*(defending?11:state==='regroup'?21:52)))
+  if(six&&deploy<1&&state!=='evade'){
+   const q=deploy*deploy*(3-2*deploy);
+   const start=home(tier,s).sub(arms[i].pivot.position);
+   poses[i].lerpVectors(start,target,q);poses[i].z+=.087*Math.sin(q*Math.PI);
+  }else poses[i].lerp(target,1-Math.exp(-dt*(defending?11:state==='regroup'?21:52)))
  }
 }
 function newPosition(){
  untilMove=2+Math.floor(Math.random()*2);changes++;
  const positions=[[0,.145],[0,-.14],[-.13,.025],[.13,.025],[-.085,-.105],[.085,.105],[0,0]].filter(([x,y])=>{let d=Math.hypot(x-xPad,y-yPad);return d>.11&&d<.255});
  [toX,toY]=positions[Math.floor(Math.random()*positions.length)];
- fromX=xPad;fromY=yPad;glide=0;
+ if(six){
+ const nextTier=[1,0,1,2][changes%4];toY=tiers[nextTier];toX=(Math.random()-.5)*.10;pendingTier=nextTier
+}
+fromX=xPad;fromY=yPad;glide=0;
  if(style==='Move + defend'&&changes%2===0&&!nearChange()){
-  if(!defBag.length)defBag=$('staffOn').checked?[2,3,4,5,6]:[2,3,4];
+  if(!defBag.length)defBag=$('staffOn').checked&&$('staffMode').value==='Random'?[2,3,4,5,6]:[2,3,4];
   kind=defBag.splice(Math.floor(Math.random()*defBag.length),1)[0];
   guardTime=0;state='evade';t=0;cue=false;why='';
- }
+ }else if(six){changeTier(pendingTier);pendingTier=null}
 }
 function chooseMode(){
  let fixed=$('training').value==='Rhythm';
@@ -329,21 +429,38 @@ function flow(){
  blockNo++;routine=upcoming;upcoming=null;side=routine[0][1];
  blockReps=comboPos=resetUntil=0;nowUntil=elapsed+.65;setGoal()
 }
-function cueBlock(resuming=false){
+function cueBlock(resuming=false){lowTime.fill(0);
  upcoming=null;nowUntil=0;lastRhythmHit=elapsed;
  if(!resuming){
+  if(six){pendingTier=null;changeTier(1)}
   routine=patternFor(blockNo);setGoal();
   comboPos=blockReps=0;xPad=yPad=toX=toY=fromX=fromY=changes=0;glide=1;untilMove=Math.random()<.5?2:3
  }
  samples=[[],[]];back=[false,false];kind=1;side=routine[comboPos][1];offset=.205;
  briefTime=Math.max(1.1,announce(routine));state='call';t=0;resetUntil=0
 }
+let lowTime=[0,0],lastThrow=[-2,-2],lastStaff=-5;
+function checkGuard(dt){
+ if((!blockLength&&blockReps>=goal-2)||style!=='Move + defend'||!$('staffOn').checked||$('staffMode').value!=='Guard check'||elapsed-lastStaff<7||elapsed<3||upcoming||elapsed>=117||(blockLength&&(blockNo+1)*blockLength-elapsed<3)){
+  lowTime.fill(0);return
+ }
+ for(let i=0;i<2;i++){
+  const pos=gloves[i].position;
+  const low=eye.y-pos.y>.32&&eye.z-pos.z<.38&&elapsed-lastThrow[i]>.22;
+  lowTime[i]=low?lowTime[i]+dt:0
+ }
+ // Check between punches after allowing time to recover.
+ if(Math.max(...lowTime)<.48||glide<1||elapsed-lastRhythmHit<.12)return;
+ if(gloves.some((g,j)=>eye.z-g.position.z>.38||samples[j].some(sample=>sample.z-g.position.z>.055)))return;
+ const i=lowTime[0]>=lowTime[1]?0:1;
+ kind=5+i;lastStaff=elapsed;lowTime.fill(0);guardTime=t=0;cue=false;why='';state='evade'
+}
 function hitRhythm(ms){
  for(let i=0;i<2;i++){
   const m=motion(i,ms);
   if(m.reach<.345)back[i]=true;
-  if(!back[i]||!m.punch||m.reach<=.36||gloves[i].position.distanceTo(poses[i].clone().add(arms[i].pivot.position).add(body.position).add(new V(0,0,.08)))>.165)continue;
-  lastRhythmHit=elapsed;back[i]=false;samples[i]=[];total++;impact(i,false,m.speed,true);
+  if((six&&deploy<.64)||!back[i]||!m.punch||m.reach<=.36+extraReach||gloves[i].position.distanceTo(poses[i].clone().add(arms[i].pivot.position).add(body.position).add(new V(0,0,.08)))>.165)continue;
+  lastThrow[i]=elapsed;lastRhythmHit=elapsed;back[i]=false;samples[i]=[];total++;impact(i,false,m.speed,true);
   if(mode==='vr')try{pads[i]?.hapticActuators?.[0]?.pulse(.5,60)?.catch(()=>{})}catch{}
   if(side!==i){goodRun=0;comboPos=0;resetUntil=ms+350;sound(4)}
   else{hit++;resetUntil=0;if(++comboPos===routine.length){comboPos=0;reps++;blockReps++;finishedRep=true;if(!upcoming&&style!=="Fixed"&&--untilMove===0)newPosition()}credit(true,comboPos===0)}
@@ -355,7 +472,7 @@ if(mode==='vr'&&!tracked)return;
 if(state==='paused'){if(setStates.includes(old))returnSet=old;if(old==='play'||old==='brief')step--;state='count';wait=3;t=0;return}
 if(!['ready','end'].includes(state))return;
 if(mode==='vr')align();
-praiseEnd=goodRun=praised=0;duePraise=18+Math.random()*9;style=$('movement').value;evades=evaded=0;defBag=[];returnSet=false;setsWon=setsDone=0;nextPair=Math.random()<.5;due=14+Math.random()*9;rhythm=$('training').value==='Rhythm';blockLength=+$('length').value;blockNo=reps=0;old='';replay=false;pace=+$('pace').value;elapsed=hit=total=chain=best=t=0;bag=[];routine=[];step=-1;patterns=[];won=attempts=0;state='count';wait=3}
+selectMaster();setDistance();lowTime=[0,0];lastStaff=-5;lastThrow=[-2,-2];praiseEnd=goodRun=praised=0;duePraise=18+Math.random()*9;style=$('movement').value;evades=evaded=0;defBag=[];returnSet=false;setsWon=setsDone=0;nextPair=Math.random()<.5;due=14+Math.random()*9;rhythm=$('training').value==='Rhythm';blockLength=+$('length').value;blockNo=reps=0;old='';replay=false;pace=+$('pace').value;elapsed=hit=total=chain=best=t=0;bag=[];routine=[];step=-1;patterns=[];won=attempts=0;state='count';wait=3}
 let reason='',gap=0,xHold=0,missing='',outside=false;
 function pause(cause='Manual pause'){if([...setStates,'evade','regroup','rhythm','call','count','brief','play','rest'].includes(state)){stopCalls();replay=true;reason=cause;old=state;state='paused'}}
 function menu(){stopCalls();replay=false;mode='menu';state='ready';W.position.set(0,0,0);W.rotation.y=0;raw.set(0,1.62,0);forward.set(0,0,-1);align();$('menu').hidden=false;$('keys').hidden=true;held={}}
@@ -451,7 +568,7 @@ if(!tracked){
 }else{
 let down=mode==='desk'&&held.ArrowDown;
 C.position.set(mode==='menu'?-.61:held.ArrowLeft?-.19:held.ArrowRight?.19:0,H-(down?.29:0),mode==='menu'?1.09:0);C.rotation.x=mode==='menu'?-.11:0;eye.copy(C.position);
-gloves.forEach((g,i)=>{let tap=held[i?'KeyL':'KeyJ'],block=held[i?'KeyD':'KeyA'];g.position.lerp(new V(tap&&kind===1?((state==="work"||state==="rhythm")?(i?.145:-.145)+(state==="rhythm"?xPad:0):aimX):(i?1:-1)*(block?.115:.21),H-(tap?offset:block?.16:.36),tap?-.46:block?-.315:-.255),Math.min(1,dt*23))})}
+gloves.forEach((g,i)=>{let tap=held[i?'KeyL':'KeyJ'],block=held[i?'KeyD':'KeyA'];g.position.lerp(new V(tap&&kind===1?((state==="work"||state==="rhythm")?(i?.145:-.145)+(state==="rhythm"?xPad:0):aimX):(i?1:-1)*(block?.115:.21),H-(tap?offset:block?.16:.36),tap?-.46-extraReach:block?-.315:-.255),Math.min(1,dt*23))})}
 return true}
 function sequence(){
  return routine.map(([k,i],n)=>{let label=k<2?(k?'Punch ':'Block ')+(i?'R':'L'):['','','Duck','Slip L','Slip R'][k];return state!=='brief'&&n===step?'['+label+']':label}).join('  ›  ')
@@ -485,7 +602,7 @@ heardDuck=kind===2&&duration>0;briefTime=Math.max(duration,step===0&&routine.len
 state=briefTime?'brief':'play';armed=false;t=0}
 function resolve(ok,speed=0){
  if(state==='evade'){
-  evades++;if(ok)evaded++;else {goodRun=0;sound(4)}
+  lowTime.fill(0);evades++;if(ok)evaded++;else {goodRun=0;sound(4)}
   result=ok?(kind>=5?'BLOCKED':'CLEAR'):'MISSED';state='regroup';t=0;return
  }
 if(!ok&&kind>=2)sound(4);if(!ok||kind===1)credit(ok,ok&&step===routine.length-1);
@@ -505,10 +622,10 @@ if(['rhythm','evade','regroup'].includes(state)){
  if(state!=='evade')glide=Math.min(1,glide+dt/(state==='regroup'?.32:.42));
  let ease=glide*glide*(3-2*glide);
  xPad=fromX+(toX-fromX)*ease;yPad=fromY+(toY-fromY)*ease;
- presentPads(dt);if(state==='evade')t+=dt*(kind>=5?1.25:kind===2?1.24:1.57);
+ presentPads(dt);if(state==='evade')t+=dt*(kind>=5?1.48:kind===2?1.24:1.57);
  else if(state==='regroup'){
   if((t+=dt)>.38){kind=1;state='rhythm';samples=[[],[]];back=[false,false];t=0}
- }else {finishedRep=false;if(upcoming&&comboPos===0&&elapsed>=switchAt)flow();hitRhythm(ms)}
+ }else {finishedRep=false;if(upcoming&&comboPos===0&&elapsed>=switchAt)flow();hitRhythm(ms);if(state==="rhythm")checkGuard(dt)}
  if(elapsed>=120-1e-8){elapsed=120;state='end';sound(3)}
  else flow()
 }
@@ -531,21 +648,26 @@ if(setStates.includes(state)){
 }
 board.position.y=H+(mode==='vr'?(state==='ready'?1.03:.97):.68);
 board.position.z=mode==='vr'?(state==='ready'?-1.72:-1.56):-1.86;
+if(six){
+ board.position.z=mode==='vr'?-1.38:-1.45;
+ board.position.y=H+(mode==='vr'?.97:.91);
+ board.scale.setScalar(.84);
+}else board.scale.setScalar(1);
 gloves.forEach(g=>g.visible=mode!=='menu');let live=state==='play'||state==='evade',p=Math.min(1,Math.max(0,(t-.52)/.9)),swing=live&&kind>=2&&kind<5;
 const slip=kind===3?-1:kind===4?1:0;
 sweep.rotation.z=slip*.91;
 stripe.material.color.set(slip?0xffac23:red);
 stem.position.y=slip?.045:-.083;
-sweep.visible=stem.visible=swing;sweep.position.set(0,stem.position.y,Math.max(.22,.16+p*.94));stem.scale.z=sweep.position.z-.16;stem.position.z=.16+stem.scale.z/2;
+sweep.visible=stem.visible=swing;sweep.position.set(0,stem.position.y,Math.max(.22,.16+p*.94)+extraReach);stem.scale.z=sweep.position.z-.16;stem.position.z=.16+stem.scale.z/2;
 head.rotation.x=state==='end'?.48:0;
 offset=state==="rhythm"?.205-yPad:(state==="work"||state==="rhythm"||state==="call")?.205:drop+.021*Math.sin(phase+t*3.5);
 arms.forEach(({pivot,pad,face,dot,s},i)=>{
 let fixed=state==='rhythm'||state==='call';
-let active=fixed?i===side:state==='work'?(pairs||i===lead):live&&padIndex===i&&kind<2;
+let active=fixed?i===side&&(!six||deploy>=.64):state==='work'?(pairs||i===lead):live&&padIndex===i&&kind<2;
 badges[i].visible=active&&kind===1;
 if(badges[i].visible)badges[i].material.map=letters[state==="work"?i:side];
 const burst=kind===1&&step>0&&routine[step-1][0]===1;
-let depth=active?(kind===0?.17+.54*p:.17+.22*Math.min(1,t*(burst?5:3))):.15;
+let depth=active?(kind===0?.17+extraReach+.54*p:.17+.22*Math.min(1,t*(burst?5:3))):.15;
 // Draw the pad in early enough for contact during extension.
 let u=active?Math.min(1,kind===0?p*1.55:t*3):0;
 let inward=(kind===1?.225-Math.abs(aimX):.125)*u*u*(3-2*u);
@@ -557,8 +679,8 @@ staff.visible=guarding;
 if(guarding){
  const i=kind-5,s=i?1:-1;
  const arc=Math.sin(p*Math.PI/2);
- staff.position.set(s*.34,-.16,.065);
- staff.rotation.y=s*(1.08-1.25*arc);
+ staff.position.set(s*.52,-.16,-.69+extraReach);
+ staff.rotation.y=s*(1.08-1.31*arc);
  if(!cue&&p>.28){cue=true;sound(2,s*.68)}
  const hand=gloves[i].position;
  const lateral=(hand.x-eye.x)*s,front=eye.z-hand.z,height=eye.y-hand.y;
@@ -569,7 +691,7 @@ if(guarding){
  else if(p>=1)resolve(false)
 }else if(live){if(!cue&&kind!==1&&p>.23){cue=true;sound(2,slip?-slip*.4:kind===2?0:side?.5:-.5)}
 if(swing){
-let dz=sweep.position.z-.94-eye.z;
+let dz=sweep.position.z+body.position.z-eye.z;
 // Check the headset throughout the passing bar, including its tilt.
 let clearance=(H+sweep.position.y-eye.y)*Math.cos(sweep.rotation.z)+eye.x*Math.sin(sweep.rotation.z);
 let safe=slip?eye.x*slip>=.14&&clearance>=.125:eye.y<=H-.21;
@@ -585,7 +707,7 @@ let moves=[motion(0,ms),motion(1,ms)];
 if(kind===1){
 let m=moves[side];
 if(m.reach<.345)armed=true;
-if(armed&&t>(step>0?.14:.28)&&m.reach>.36&&m.punch&&Math.abs(hand.x-target.x)<.102&&hand.distanceTo(target)<.162)resolve(true,m.speed);
+if(armed&&t>(step>0?.14:.28)&&m.reach>.36+extraReach&&m.punch&&Math.abs(hand.x-target.x)<.102&&hand.distanceTo(target)<.162)resolve(true,m.speed);
 else if(t>1.9){why='Start close, then jab forward';resolve(false)}
 }else if(p>0){
 let contacts=moves.filter((m,i)=>gloves[i].position.distanceTo(target)<.17);
@@ -596,7 +718,7 @@ else if(p>=1)resolve(false)
 }}
 let left=Math.ceil(120-elapsed),clock=Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),stats=clock+'   /   L'+($('pace').selectedIndex+1)+'   /   '+hit+' of '+total+'      /      Streak '+chain,action=mode==='vr'?'Trigger':'Space';
 if(mode==='vr'&&!tracked)sign(state==='paused'?'ROUND PAUSED':'THE DOJO',missing,'Restore tracking to continue');
-else if(state==='ready')sign('道場    /    THE DOJO',mode==='menu'?'SENSEI':'Face forward',mode==='menu'?'Block   •   Duck   •   Punch':'Trigger to start   /   Exit scroll on right');
+else if(state==='ready')sign('道場    /    THE DOJO',mode==='menu'?(six?'ASURA':'SENSEI'):'Face forward',mode==='menu'?'Block   •   Duck   •   Punch':'Trigger to start   /   Exit scroll on right');
 else if(state==='paused')sign('ROUND PAUSED',reason,mode==='vr'&&outside?'Return to centre':action+' to resume');
 else if(state==='count'&&rhythm)sign(blockLength?'RHYTHM   /   '+blockLength+' second blocks':'RHYTHM   /   Random reps',Math.ceil(wait),'Repeat at your own pace');
 else if(guarding)sign('SIDE GUARD',kind===5?'←  GUARD LEFT':'GUARD RIGHT  →',mode==='desk'?(kind===5?'A':'D'):'Hold your glove up on that side','#77caff');
@@ -616,6 +738,6 @@ else if(state==='end')sign(hit+' of '+total+'   /   Best '+best+(attempts?'   / 
 else if(state==='brief')sign(clock+'    /    '+(routine.length===1?'Single':routine.length+' moves'),'GET READY',sequence());
 else if(state==='rest')sign(stats,clean&&routine.length>1&&!preview()?'COMBO COMPLETE':result,why||preview()||(kind>=2?'Return to centre':'Return to guard'),result==='MISSED'?'#ff9079':'#8efac3');
 else sign(routine.length>1?sequence():stats,slip?(slip<0?'←  SLIP LEFT':'SLIP RIGHT  →'):kind===2?'DUCK':(kind?'PUNCH ':'BLOCK ')+(side?'RIGHT':'LEFT'),mode==='desk'?(slip?(slip<0?'←':'→'):kind===2?'↓':kind?(side?'L':'J'):(side?'D':'A')):slip?'Move towards the high end':'Hold X to pause',['#76caff','#68ffc5','#ff7764','#ffbe54','#ffbe54'][kind]);
-showImpact(ms);R.render(S,C)}
+showImpact(ms);drawLimbs(dt);R.render(S,C)}
 R.setAnimationLoop(frameLoop)
 </script>
