@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.20</title>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dojo • 0.21</title>
 <style>
 body{margin:0;background:#171415;color:#fff1d6;font:16px system-ui}canvas{display:block}section{position:fixed;left:4%;top:50%;transform:translateY(-50%);background:#171519f5;border:1px solid #ffd89250;padding:clamp(16px,3vw,42px);border-radius:16px;width:min(310px,80vw);max-height:85vh;overflow:auto}h1{font:normal 54px Georgia;margin:14px 0}b{font: bold 12px system-ui;letter-spacing:3px;color:#ffc17c}p{line-height:1.55;color:#e1d5c8}button,select{background:#393234;color:inherit;padding:12px;border:none;border-radius:6px;font:bold 15px system-ui;cursor:pointer}button{width:100%;margin-top:10px}#vr{background:#ef613f;color:white}select{float:right;padding:5px}small{display:block;margin-top:14px;color:#dfcbb9}footer{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);background:#191621df;padding:10px;width:max-content;max-width:90%;text-align:center;border-radius:8px}i{font-style:normal}
 #menu{scrollbar-width:thin}#menu h1{font-size:40px;margin:4px 0}#menu p{font-size:14px;margin:9px 0}#menu input{float:right}#menu button:disabled{opacity:.45}#menu #listen{padding:7px}#menu small{font-size:13px}#menu{padding:18px 24px}#launch{position:sticky;bottom:-18px;background:#171519;padding:4px 0 12px;display:flex;gap:6px}</style>
@@ -455,11 +455,52 @@ function checkGuard(dt){
  const i=lowTime[0]>=lowTime[1]?0:1;
  kind=5+i;lastStaff=elapsed;lowTime.fill(0);guardTime=t=0;cue=false;why='';state='evade'
 }
+// Sweep the glove through the moving pad's local space, including its rounded edge.
+const tracks=[{},{}];
+function touchesPad(a,b){
+ const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
+ const steps=Math.min(96,Math.max(1,Math.ceil(Math.hypot(dx,dy,dz)/.009)));
+ for(let k=0;k<=steps;k++){
+  const u=k/steps,radial=Math.max(0,Math.hypot(a.x+u*dx,a.y+u*dy)-.121);
+  const axial=Math.max(0,Math.abs(a.z+u*dz+.056)-.056);
+  if(radial*radial+axial*axial<=.086*.086)return true
+ }
+ return false
+}
+function rhythmContact(i,ms,m){
+ const g=gloves[i].position,h=tracks[i];
+ const point=g.clone().add(new V(0,.014,-.024)).sub(body.position).sub(arms[i].pivot.position).sub(poses[i]);
+ point.z-=.085;
+ const ready=!six||deploy>=.64;
+ if(h.series!==samples||ms-h.ms>100||!h.rel){
+  Object.assign(h,{series:samples,ms,rel:point,ready,peak:m.reach,locked:false,reach:m.reach,z:g.z,stamp:-Infinity,turn:ms});
+  return false
+ }
+ const prev=h.rel,wasReady=h.ready;
+ const delta=Math.min(h.z-g.z,m.reach-h.reach);
+ h.rel=point;h.ms=ms;h.ready=ready;h.z=g.z;h.reach=m.reach;
+ h.peak=Math.max(h.peak,m.reach);
+ if(h.locked){
+  if(h.peak-m.reach<.065)return false;
+  h.locked=false;h.turn=ms
+ }
+ // Require a fresh forward stroke. A moving pad alone must never score.
+ let travel=0;
+ for(const sample of samples[i]){
+  if(sample.ms<h.turn||ms-sample.ms>190)continue;
+  travel=Math.max(travel,Math.min(sample.z-g.z,m.reach-sample.reach))
+ }
+ if(!ready||ms-h.stamp<115||travel<.055||delta<.00035)return false;
+ if(!touchesPad(wasReady?prev:point,point))return false;
+ h.stamp=ms;h.locked=true;h.peak=m.reach;return true
+}
 function hitRhythm(ms){
- for(let i=0;i<2;i++){
-  const m=motion(i,ms);
-  if(m.reach<.345)back[i]=true;
-  if((six&&deploy<.64)||!back[i]||!m.punch||m.reach<=.36+extraReach||gloves[i].position.distanceTo(poses[i].clone().add(arms[i].pivot.position).add(body.position).add(new V(0,0,.08)))>.165)continue;
+ // Update both hands even when the first glove connects.
+ const moves=[motion(0,ms),motion(1,ms)];
+ const connected=moves.map((m,i)=>rhythmContact(i,ms,m));
+ for(const i of [side,1-side]){
+  const m=moves[i];
+  if(!connected[i])continue;
   lastThrow[i]=elapsed;lastRhythmHit=elapsed;back[i]=false;samples[i]=[];total++;impact(i,false,m.speed,true);
   if(mode==='vr')try{pads[i]?.hapticActuators?.[0]?.pulse(.5,60)?.catch(()=>{})}catch{}
   if(side!==i){goodRun=0;comboPos=0;resetUntil=ms+350;sound(4)}
